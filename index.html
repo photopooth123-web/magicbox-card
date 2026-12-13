@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Business Card - MAGICBOX</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Digital business card page for MAGICBOX photo booth services, showing the company logo, the employee's name and job title, and buttons to call, message on WhatsApp, send email, and visit the website. Copy buttons for the phone number and email. Each employee has their own card through the end of the link, and the page works with NFC tags.">
+<meta name="claude:search" content="Digital business card page for MAGICBOX photo booth services, showing the company logo, the employee's photo, name and job title, and buttons to call, message on WhatsApp, send email, and visit the website. Copy buttons for the phone number and email. Each employee has their own card through the end of the link, and the page works with NFC tags.">
 <style>
 :root{--brand:#874795;--gold:#FEB71F;--ink:#120c16;--panel:#1d1426;--cream:#f5efe6;--soft:#bfb1cc;--line:rgba(254,183,31,.22)}
 *{box-sizing:border-box}
@@ -15,6 +15,8 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#3a23
 .head{padding:24px 24px 16px;text-align:center;background:#fff;border-bottom:1px solid var(--line)}
 .head img{display:block;width:72%;max-width:260px;height:auto;margin:0 auto}
 .body{padding:24px 24px 26px;text-align:center}
+.avatar{width:112px;height:112px;margin:0 auto 14px;border-radius:50%;border:3px solid var(--gold);background:#2b1f38;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:30px;font-weight:700}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .name{font-size:23px;font-weight:700;margin:0;color:var(--gold);letter-spacing:.3px}
 .title{color:var(--soft);margin:6px 0 0;font-size:15px}
 .company{color:var(--cream);font-weight:600;margin:8px 0 0;letter-spacing:1px;font-size:14px;text-transform:uppercase}
@@ -26,8 +28,6 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#3a23
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:8px}
 .val{direction:ltr;word-break:break-all;color:var(--cream)}
 .copy{font-size:12px;border:none;background:var(--gold);color:#2a1c05;font-weight:700;border-radius:8px;padding:6px 10px;cursor:pointer;font-family:inherit;white-space:nowrap}
-.foot{color:var(--soft);font-size:13px;margin-top:18px;text-align:center;line-height:2}
-.foot a{color:var(--gold);font-weight:600}
 </style>
 </head>
 <body>
@@ -35,6 +35,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#3a23
   <div class="stripe"></div>
   <div class="head"><img src="logo.png" alt="MAGICBOX photo booth services"></div>
   <div class="body">
+    <div class="avatar" id="avatar"></div>
     <h1 class="name" id="pname"></h1>
     <p class="title" id="ptitle"></p>
     <p class="company" id="cname"></p>
@@ -51,7 +52,6 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#3a23
     </div>
   </div>
 </div>
-<div class="foot" id="foot"></div>
 
 <script>
 // ====== Company details: edit these values only ======
@@ -63,15 +63,19 @@ const COMPANY = {
 };
 
 // ====== Employee cards: each key appears at the end of the link ======
+// photo: a picture file uploaded next to index.html (leave empty to show initials)
 // Example: the link#person1 opens the first employee's card
 const PEOPLE = {
-  person1: { name: "Laith Alhamwi", title: "Software Engineer", phone: "+966544536651", whatsapp: "966544536651", email: "laithalhamwi001@gmail.com" },
-  person2: { name: "Employee Name 2", title: "Job Title", phone: "+966500000002", whatsapp: "966500000002", email: "name2@example.com" }
+  person1: { name: "Laith Alhamwi", title: "Technical Manager", phone: "+966544536651", whatsapp: "966544536651", email: "laithalhamwi001@gmail.com", photo: "laith.jpg" }
 };
 // =====================================================
 
 const $ = id => document.getElementById(id);
 let current = null;
+
+function initials(name) {
+  return name.split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+}
 
 function render() {
   const ids = Object.keys(PEOPLE);
@@ -80,6 +84,19 @@ function render() {
   current = p;
 
   document.title = p.name + " - " + COMPANY.name;
+
+  const av = $("avatar");
+  av.innerHTML = "";
+  if (p.photo) {
+    const img = document.createElement("img");
+    img.alt = p.name;
+    img.src = p.photo;
+    img.onerror = () => { av.textContent = initials(p.name); };
+    av.appendChild(img);
+  } else {
+    av.textContent = initials(p.name);
+  }
+
   $("pname").textContent = p.name;
   $("ptitle").textContent = p.title;
   $("cname").textContent = COMPANY.name + " | " + COMPANY.slogan;
@@ -92,9 +109,6 @@ function render() {
   $("tphone").textContent = p.phone;
   $("temail").textContent = p.email;
   $("taddr").textContent = COMPANY.address;
-
-  const others = ids.filter(i => PEOPLE[i] !== p);
-  $("foot").innerHTML = others.map(i => '<a href="#' + i + '">' + PEOPLE[i].name + "</a>").join(" · ");
 }
 
 document.addEventListener("click", e => {
